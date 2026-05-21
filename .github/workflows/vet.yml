@@ -151,6 +151,7 @@ jobs:
         run: |
           echo "Skill has scripts/ — running smoke test in a network-isolated container."
           docker run --rm --network=none \
+            -e PYTHONDONTWRITEBYTECODE=1 \
             -v "$PWD/${{ matrix.skill }}:/skill:ro" \
             -w /skill \
             python:3.12-slim \
@@ -158,8 +159,11 @@ jobs:
               set -euo pipefail
               echo "Inventory of scripts/:"
               find scripts -type f -printf "%p\n"
-              # Static smoke test: compile every Python file and parse every shell file.
-              for f in $(find scripts -name "*.py"); do python -m py_compile "$f"; done
-              for f in $(find scripts -name "*.sh"); do bash -n "$f"; done
+              # Syntax-only check (no file writes; volume is mounted ro).
+              # ast.parse for Python; bash -n for shell.
+              while IFS= read -r f; do
+                python -c "import ast,sys; ast.parse(open(sys.argv[1]).read(), sys.argv[1])" "$f"
+              done < <(find scripts -name "*.py")
+              while IFS= read -r f; do bash -n "$f"; done < <(find scripts -name "*.sh")
               echo "scripts parse cleanly."
             '
