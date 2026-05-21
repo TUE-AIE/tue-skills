@@ -1,0 +1,59 @@
+name: Recommend external skill
+description: Propose adding an upstream skill to recommended/index.yml (we link, don't re-host)
+title: "[recommend] <skill name> from <org>/<repo>"
+labels: ["recommended-external", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this for skills we should *endorse* but not host. The endorsement points at a specific upstream commit and is re-reviewed quarterly.
+
+  - type: input
+    id: skill-name
+    attributes:
+      label: Skill name (as it appears upstream)
+      placeholder: skill-creator
+    validations:
+      required: true
+
+  - type: input
+    id: upstream-url
+    attributes:
+      label: Upstream URL (tree at a specific commit, please)
+      placeholder: https://github.com/anthropics/skills/tree/<commit-sha>/skill-creator
+    validations:
+      required: true
+
+  - type: input
+    id: license
+    attributes:
+      label: Upstream license
+      placeholder: Apache-2.0
+    validations:
+      required: true
+
+  - type: textarea
+    id: purpose
+    attributes:
+      label: Purpose (one line)
+      description: This becomes the entry in recommended/index.yml.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: trust-tier
+    attributes:
+      label: Proposed trust tier
+      options:
+        - official-anthropic
+        - community-endorsed
+    validations:
+      required: true
+
+  - type: textarea
+    id: review-notes
+    attributes:
+      label: Why is this trustworthy?
+      description: Who maintains the upstream? Have you read the SKILL.md and any scripts at the linked commit?
+    validations:
+      required: true

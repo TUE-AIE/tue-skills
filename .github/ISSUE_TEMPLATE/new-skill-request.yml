@@ -1,0 +1,78 @@
+name: New skill request
+description: Propose a new skill to host in skills/
+title: "[skill] <short name>"
+labels: ["new-skill", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for proposing a skill. A TU/e maintainer will triage this issue and — if approved — open the PR.
+        See [CONTRIBUTING.md](https://github.com/TUE-AIE/tue-skills/blob/main/CONTRIBUTING.md) for the process.
+
+  - type: input
+    id: skill-name
+    attributes:
+      label: Skill name
+      description: lowercase-kebab-case, ≤ 64 chars, no reserved words (`anthropic`, `claude`).
+      placeholder: tue-something
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem this solves
+      description: Who at TU/e benefits, and what task does this skill make easier?
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Draft `description` (frontmatter)
+      description: ≤ 1024 chars. Should state what the skill does AND when to trigger it. No XML-like tags.
+      placeholder: |
+        Convert ... Use when the user asks to "...". Produces ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: skill-md
+    attributes:
+      label: Draft SKILL.md (or link to a gist/branch)
+      description: Either paste the full draft here or link to one. Start from `skill-template/` or anthropics/skills/skill-creator.
+    validations:
+      required: true
+
+  - type: textarea
+    id: scripts
+    attributes:
+      label: Scripts and dependencies
+      description: Will the skill ship scripts under `scripts/`? What external tools / packages does it need? Any network access?
+    validations:
+      required: false
+
+  - type: textarea
+    id: eval
+    attributes:
+      label: Draft evaluation suite
+      description: At least 3 should-trigger prompts, 2 should-not-trigger prompts, 1 adversarial prompt.
+      placeholder: |
+        Should trigger:
+          1. ...
+        Should not trigger:
+          1. ...
+        Adversarial:
+          1. ...
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: agreement
+    attributes:
+      label: Agreement
+      options:
+        - label: I have read [CONTRIBUTING.md](https://github.com/TUE-AIE/tue-skills/blob/main/CONTRIBUTING.md) and understand that a TU/e maintainer will open the PR.
+          required: true
+        - label: This skill (or any code/templates it bundles) is under a license compatible with Apache-2.0.
+          required: true

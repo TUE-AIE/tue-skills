@@ -1,0 +1,63 @@
+# Recommended external skills — endorsed by TU/e maintainers but hosted upstream.
+# Each entry is reviewed at the linked commit/path; quarterly re-review by a maintainer.
+#
+# Fields:
+#   name           — display name
+#   source         — short slug (org/repo)
+#   url            — canonical URL to the skill at upstream
+#   purpose        — one-line summary
+#   trust_tier     — official-anthropic | community-endorsed
+#   last_reviewed  — ISO date
+#   reviewer       — GitHub handle of the maintainer who last reviewed
+#   notes          — optional usage notes for TU/e users
+
+- name: skill-creator
+  source: anthropics/skills
+  url: https://github.com/anthropics/skills/tree/main/skill-creator
+  purpose: Scaffold a new skill with correct frontmatter and structure.
+  trust_tier: official-anthropic
+  last_reviewed: 2026-05-21
+  reviewer: TUE-AIE-bot
+  notes: Use this when starting any new skill — even for tue-skills itself.
+
+- name: pdf
+  source: anthropics/skills
+  url: https://github.com/anthropics/skills/tree/main/document-skills/pdf
+  purpose: Read, fill, and create PDF documents (forms, reports).
+  trust_tier: official-anthropic
+  last_reviewed: 2026-05-21
+  reviewer: TUE-AIE-bot
+
+- name: docx
+  source: anthropics/skills
+  url: https://github.com/anthropics/skills/tree/main/document-skills/docx
+  purpose: Read and create Microsoft Word documents.
+  trust_tier: official-anthropic
+  last_reviewed: 2026-05-21
+  reviewer: TUE-AIE-bot
+  notes: Complementary to the locally-hosted mkdocs-to-docx (which is MkDocs-specific).
+
+- name: pptx
+  source: anthropics/skills
+  url: https://github.com/anthropics/skills/tree/main/document-skills/pptx
+  purpose: Read and create PowerPoint presentations.
+  trust_tier: official-anthropic
+  last_reviewed: 2026-05-21
+  reviewer: TUE-AIE-bot
+
+- name: xlsx
+  source: anthropics/skills
+  url: https://github.com/anthropics/skills/tree/main/document-skills/xlsx
+  purpose: Read and create Excel spreadsheets.
+  trust_tier: official-anthropic
+  last_reviewed: 2026-05-21
+  reviewer: TUE-AIE-bot
+
+- name: mcp-builder
+  source: anthropics/skills
+  url: https://github.com/anthropics/skills/tree/main/mcp-builder
+  purpose: Build a Model Context Protocol (MCP) server.
+  trust_tier: official-anthropic
+  last_reviewed: 2026-05-21
+  reviewer: TUE-AIE-bot
+  notes: Useful when a TU/e service needs to be reachable from Claude. Pair with our (future) tue-mcp-template skill.

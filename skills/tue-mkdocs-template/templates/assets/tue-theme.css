@@ -1,0 +1,356 @@
+/* TU/e AI Reference Architecture — Material Theme Overrides */
+/* Colors verified from tue.nl (April 2026) */
+
+:root {
+  /* TU/e brand palette */
+  --tue-red: #c72125;            /* Primary TU/e red — links, accents, active states */
+  --tue-red-dark: #b31e21;       /* Hover state */
+  --tue-red-bright: #cc0000;     /* Buttons, CTAs */
+  --tue-maroon: #610301;         /* Deep maroon — used sparingly for emphasis */
+  --tue-black: #000000;          /* Footer, strong contrast */
+  --tue-text: #444746;           /* Body text — from tue.nl computed */
+  --tue-text-light: #6f6f6f;     /* Secondary text */
+  --tue-bg: #ffffff;
+  --tue-bg-light: #f4f4f4;       /* Neutral light grey background */
+  --tue-bg-warm: #f8f7f6;        /* Slight warm tint */
+  --tue-border: #eaeaea;         /* Light border */
+}
+
+/* Material theme color overrides */
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: #c72125;
+  --md-primary-fg-color--light: #d94448;
+  --md-primary-fg-color--dark: #b31e21;
+  --md-primary-bg-color: #fff;
+  --md-accent-fg-color: #cc0000;
+  --md-accent-fg-color--transparent: rgba(199, 33, 37, 0.1);
+  --md-typeset-a-color: #c72125;
+  --md-default-fg-color: #444746;
+  --md-default-fg-color--light: #6f6f6f;
+}
+
+/* Header — TU/e red */
+.md-header {
+  background-color: var(--tue-red) !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+}
+
+.md-header__title {
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+/* Navigation sidebar */
+.md-nav__title {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-size: 0.7rem;
+}
+
+.md-nav__link--active {
+  color: var(--tue-red) !important;
+  font-weight: 700;
+}
+
+/* Table of Contents sidebar */
+.md-sidebar--secondary .md-nav__link--active {
+  border-left: 3px solid var(--tue-red);
+  padding-left: 0.5rem;
+}
+
+/* Content typography */
+.md-typeset h1 {
+  color: var(--tue-maroon);
+  font-weight: 800;
+  border-bottom: 3px solid var(--tue-red);
+  padding-bottom: 0.5rem;
+}
+
+.md-typeset h2 {
+  color: var(--tue-maroon);
+  font-weight: 700;
+  border-bottom: 1px solid var(--tue-border);
+  padding-bottom: 0.3rem;
+}
+
+.md-typeset h3 {
+  color: #333;
+  font-weight: 700;
+}
+
+/* Tables — TU/e branded */
+.md-typeset table:not([class]) {
+  border: 1px solid var(--tue-border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.md-typeset table:not([class]) thead {
+  background: var(--tue-red);
+}
+
+.md-typeset table:not([class]) thead th {
+  color: #fff !important;
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 0.75rem 1rem;
+  border-bottom: none;
+}
+
+.md-typeset table:not([class]) tbody tr:nth-child(even) {
+  background: var(--tue-bg-light);
+}
+
+.md-typeset table:not([class]) tbody tr:hover {
+  background: #fef2f2;
+}
+
+.md-typeset table:not([class]) td {
+  padding: 0.65rem 1rem;
+  border-color: var(--tue-border);
+  vertical-align: top;
+}
+
+/* Admonitions — TU/e styling */
+.md-typeset .admonition,
+.md-typeset details {
+  border-radius: 6px;
+  border-left-width: 4px;
+}
+
+.md-typeset .admonition.note,
+.md-typeset details.note {
+  border-color: var(--tue-red);
+}
+
+.md-typeset .admonition.note .admonition-title,
+.md-typeset details.note summary {
+  background-color: rgba(199, 33, 37, 0.08);
+}
+
+/* Cross-cutting callout */
+.cross-cutting {
+  background: var(--tue-red);
+  color: #fff;
+  padding: 1rem 1.5rem;
+  border-radius: 6px;
+  margin: 1.5rem 0;
+  font-weight: 600;
+  text-align: center;
+  font-size: 0.95rem;
+  letter-spacing: 0.3px;
+}
+
+/* Domain spectrum cards */
+.domain-spectrum {
+  display: flex;
+  gap: 1rem;
+  margin: 2rem 0;
+}
+
+.domain-card {
+  flex: 1;
+  padding: 1.5rem;
+  border-radius: 8px;
+  border: 2px solid;
+}
+
+.domain-card.research {
+  border-color: #2e7d32;
+  background: linear-gradient(135deg, #f1f8e9 0%, #fff 100%);
+}
+
+.domain-card.education {
+  border-color: #1565c0;
+  background: linear-gradient(135deg, #e3f2fd 0%, #fff 100%);
+}
+
+.domain-card.operations {
+  border-color: #6a1b9a;
+  background: linear-gradient(135deg, #f3e5f5 0%, #fff 100%);
+}
+
+.domain-card h4 {
+  margin-top: 0 !important;
+  font-weight: 700;
+}
+
+.domain-card.research h4 { color: #2e7d32; }
+.domain-card.education h4 { color: #1565c0; }
+.domain-card.operations h4 { color: #6a1b9a; }
+
+.domain-card p {
+  font-size: 0.9rem;
+  margin-bottom: 0.5rem;
+}
+
+.domain-card p:last-child {
+  margin-bottom: 0;
+}
+
+/* Badges */
+.badge {
+  display: inline-block;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 0.15rem 0.5rem;
+  border-radius: 3px;
+  vertical-align: middle;
+  line-height: 1;
+}
+
+.badge-high-risk {
+  background: var(--tue-red);
+  color: #fff;
+}
+
+.badge-cross-cutting {
+  background: var(--tue-maroon);
+  color: #fff;
+}
+
+/* Legal vs Institutional requirement tags — compact label-style chips */
+.req-legal,
+.req-institutional {
+  display: inline-block;
+  font-size: 0.58rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 0.05rem 0.35rem;
+  border-radius: 10px;
+  vertical-align: middle;
+  line-height: 1.4;
+  white-space: nowrap;
+  margin-right: 0.2rem;
+}
+
+.req-legal {
+  background: var(--tue-red);
+  color: #fff;
+}
+
+.req-institutional {
+  background: transparent;
+  color: var(--tue-maroon);
+  border: 1px solid var(--tue-maroon);
+}
+
+/* Footer — black like tue.nl */
+.md-footer {
+  background-color: var(--tue-black) !important;
+}
+
+.md-footer-meta {
+  background-color: var(--tue-black) !important;
+}
+
+/* Horizontal rules */
+.md-typeset hr {
+  border-top: 2px solid var(--tue-border);
+}
+
+/* Blockquotes */
+.md-typeset blockquote {
+  border-left: 4px solid var(--tue-red);
+  background: #fef8f8;
+  padding: 1rem 1.5rem;
+  border-radius: 0 6px 6px 0;
+}
+
+/* Print */
+@media print {
+  .md-header, .md-sidebar, .md-footer { display: none !important; }
+  .md-typeset h1, .md-typeset h2, .md-typeset h3 { break-after: avoid; }
+  .md-typeset table { break-inside: avoid; }
+}
+
+/* Vertical domain spectrum (section 3) */
+.domain-spectrum-vertical {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  margin: 2rem 0;
+}
+
+.domain-spectrum-vertical .domain-card {
+  width: 100%;
+  max-width: 640px;
+  margin: 0;
+}
+
+.spectrum-arrow {
+  font-size: 1.4rem;
+  color: var(--tue-text-light);
+  line-height: 1;
+  margin: 0.3rem 0;
+}
+
+.spectrum-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--tue-text-light);
+  padding: 0.5rem 0;
+}
+
+.spectrum-label-top {
+  margin-bottom: 0.5rem;
+}
+
+.spectrum-label-bottom {
+  margin-top: 0.5rem;
+}
+
+/* One-line quote (used for "harmonize where we can…" tagline) */
+.oneline-quote {
+  white-space: nowrap;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--tue-maroon);
+  margin: 1.25rem 0;
+  text-align: center;
+  letter-spacing: 0.2px;
+}
+
+@media (max-width: 720px) {
+  .oneline-quote {
+    white-space: normal;
+    font-size: 1rem;
+  }
+}
+
+/* Open-question callout box */
+.open-question {
+  background: #fff8e1;
+  border: 2px dashed #f9a825;
+  border-radius: 6px;
+  padding: 1rem 1.5rem;
+  margin: 1.5rem 0;
+  font-size: 0.9rem;
+}
+
+.open-question::before {
+  content: "Open question";
+  display: block;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-size: 0.75rem;
+  color: #f57f17;
+  margin-bottom: 0.5rem;
+}
+
+/* Responsive — domain cards stack */
+@media (max-width: 900px) {
+  .domain-spectrum {
+    flex-direction: column;
+  }
+}

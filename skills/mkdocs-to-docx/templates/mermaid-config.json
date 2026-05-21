@@ -1,0 +1,20 @@
+{
+  "theme": "base",
+  "themeVariables": {
+    "primaryColor": "#c72125",
+    "primaryTextColor": "#ffffff",
+    "primaryBorderColor": "#610301",
+    "lineColor": "#610301",
+    "secondaryColor": "#f4f4f4",
+    "tertiaryColor": "#f8f7f6",
+    "background": "#ffffff",
+    "mainBkg": "#c72125",
+    "secondBkg": "#f4f4f4",
+    "fontFamily": "Lato, Helvetica, Arial, sans-serif",
+    "fontSize": "14px"
+  },
+  "flowchart": {
+    "htmlLabels": true,
+    "curve": "basis"
+  }
+}

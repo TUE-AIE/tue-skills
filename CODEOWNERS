@@ -1,0 +1,17 @@
+# CODEOWNERS — every change requires approval from the listed teams.
+# GitHub enforces this when "Require review from Code Owners" is enabled
+# on the branch protection rule for `main`.
+
+# Default owner for everything in the repo.
+*                       @TUE-AIE/skills-maintainers
+
+# Anything that ends up loaded into a user's agent context must also be
+# reviewed by the security team.
+/skills/                @TUE-AIE/skills-maintainers @TUE-AIE/security
+/skill-template/        @TUE-AIE/skills-maintainers @TUE-AIE/security
+/recommended/           @TUE-AIE/skills-maintainers @TUE-AIE/security
+
+# Scripts and CI run with repo-level permissions — security team must sign off.
+/scripts/               @TUE-AIE/skills-maintainers @TUE-AIE/security
+/.github/workflows/     @TUE-AIE/skills-maintainers @TUE-AIE/security
+/.claude-plugin/        @TUE-AIE/skills-maintainers @TUE-AIE/security

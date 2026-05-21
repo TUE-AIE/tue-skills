@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json.schemastore.org/claude-plugin-marketplace.json",
+  "name": "tue-skills",
+  "displayName": "TU/e Skills",
+  "description": "Curated, TU/e-vetted registry of agent skills for Claude Code and compatible harnesses.",
+  "owner": {
+    "name": "Eindhoven University of Technology",
+    "url": "https://www.tue.nl"
+  },
+  "homepage": "https://TUE-AIE.github.io/tue-skills/",
+  "repository": "https://github.com/TUE-AIE/tue-skills",
+  "license": "Apache-2.0",
+  "plugins": [
+    {
+      "name": "tue-mkdocs-template",
+      "source": "./skills/tue-mkdocs-template",
+      "description": "Scaffold a TU/e-branded MkDocs site (Material theme + TU/e palette, logo, CSS helpers, GitHub Pages deployment workflow).",
+      "version": "1.0.0",
+      "category": "documentation",
+      "tags": ["mkdocs", "tue", "branding", "scaffolding"]
+    },
+    {
+      "name": "mkdocs-to-docx",
+      "source": "./skills/mkdocs-to-docx",
+      "description": "Convert a MkDocs documentation site into a single TU/e-branded Word (.docx) file with cover page, TOC, and rendered Mermaid diagrams.",
+      "version": "1.0.0",
+      "category": "documentation",
+      "tags": ["mkdocs", "docx", "pandoc", "tue", "export"]
+    }
+  ]
+}

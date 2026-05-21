@@ -1,0 +1,149 @@
+name: Vet skills
+
+on:
+  pull_request:
+    paths:
+      - "skills/**"
+      - "skill-template/**"
+      - "recommended/**"
+      - "scripts/vet-skill.sh"
+      - ".github/workflows/vet.yml"
+  schedule:
+    - cron: "0 6 * * 1"   # Mondays 06:00 UTC — re-vet everything against the current ruleset
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  changed-skills:
+    runs-on: ubuntu-latest
+    outputs:
+      skills: ${{ steps.list.outputs.skills }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Identify skills to vet
+        id: list
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            base="${{ github.base_ref }}"
+            git fetch origin "$base" --depth=1
+            mapfile -t changed < <(git diff --name-only "origin/$base"...HEAD \
+              | awk -F/ '$1=="skills" && $2!="" {print "skills/"$2}' | sort -u)
+          else
+            mapfile -t changed < <(find skills -mindepth 1 -maxdepth 1 -type d | sort)
+          fi
+          if [[ ${#changed[@]} -eq 0 ]]; then
+            echo "skills=[]" >>"$GITHUB_OUTPUT"
+          else
+            json=$(printf '%s\n' "${changed[@]}" | jq -R . | jq -s -c .)
+            echo "skills=$json" >>"$GITHUB_OUTPUT"
+          fi
+
+  vet:
+    needs: changed-skills
+    if: needs.changed-skills.outputs.skills != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        skill: ${{ fromJSON(needs.changed-skills.outputs.skills) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Install scanners
+        run: |
+          python -m pip install --upgrade pip
+          pip install bandit semgrep
+          curl -sSfL https://raw.githubusercontent.com/gitleaks/gitleaks/master/install.sh | sh -s -- -b /usr/local/bin
+          sudo apt-get update -y && sudo apt-get install -y shellcheck
+
+      - name: Frontmatter and size checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          f="${{ matrix.skill }}/SKILL.md"
+          if [[ ! -f "$f" ]]; then echo "missing $f"; exit 1; fi
+          lines=$(wc -l <"$f" | tr -d ' ')
+          if (( lines > 500 )); then echo "SKILL.md is $lines lines (limit 500)"; exit 1; fi
+          desc=$(awk '/^description:/{flag=1; sub(/^description: */,""); print; next} /^[a-z_-]+:/{flag=0} flag' "$f" | tr -d '\n')
+          if (( ${#desc} > 1024 )); then echo "description is ${#desc} chars (limit 1024)"; exit 1; fi
+          if grep -qE '</?(claude|anthropic|system|user|assistant)>' "$f"; then
+            echo "SKILL.md contains XML-like tags that could be re-interpreted as instructions"
+            exit 1
+          fi
+
+      - name: Unicode hygiene
+        run: |
+          python3 - <<'PY' "${{ matrix.skill }}"
+          import os, sys
+          target = sys.argv[1]
+          TAG_BLOCK = range(0xE0000, 0xE0080)
+          BIDI = {0x202A, 0x202B, 0x202C, 0x202D, 0x202E, 0x2066, 0x2067, 0x2068, 0x2069}
+          ZW = {0x200B, 0x200C, 0x200D, 0xFEFF}
+          bad = []
+          for root, _, files in os.walk(target):
+              for fn in files:
+                  p = os.path.join(root, fn)
+                  try:
+                      text = open(p, 'rb').read().decode('utf-8')
+                  except (OSError, UnicodeDecodeError):
+                      continue
+                  for i, ch in enumerate(text):
+                      cp = ord(ch)
+                      if cp in TAG_BLOCK or cp in BIDI or cp in ZW:
+                          bad.append(f"{p}: forbidden codepoint U+{cp:04X} at offset {i}")
+          if bad:
+              print("\n".join(bad)); sys.exit(1)
+          print("clean")
+          PY
+
+      - name: gitleaks
+        run: gitleaks detect --no-banner --redact --source "${{ matrix.skill }}"
+
+      - name: bandit (Python files only)
+        run: |
+          if find "${{ matrix.skill }}" -name '*.py' -print -quit | grep -q .; then
+            bandit -q -r "${{ matrix.skill }}" -x '*/node_modules/*,*/.venv/*'
+          else
+            echo "no Python sources — skipping"
+          fi
+
+      - name: shellcheck (shell files only)
+        run: |
+          if find "${{ matrix.skill }}" -name '*.sh' -print -quit | grep -q .; then
+            find "${{ matrix.skill }}" -name '*.sh' -print0 | xargs -0 shellcheck
+          else
+            echo "no shell scripts — skipping"
+          fi
+
+      - name: semgrep
+        run: semgrep --quiet --error --config p/security-audit "${{ matrix.skill }}"
+
+      - name: Sandboxed script execution
+        if: hashFiles(format('{0}/scripts/**', matrix.skill)) != ''
+        run: |
+          echo "Skill has scripts/ — running smoke test in a network-isolated container."
+          docker run --rm --network=none \
+            -v "$PWD/${{ matrix.skill }}:/skill:ro" \
+            -w /skill \
+            python:3.12-slim \
+            bash -lc '
+              set -euo pipefail
+              echo "Inventory of scripts/:"
+              find scripts -type f -printf "%p\n"
+              # Static smoke test: compile every Python file and parse every shell file.
+              for f in $(find scripts -name "*.py"); do python -m py_compile "$f"; done
+              for f in $(find scripts -name "*.sh"); do bash -n "$f"; done
+              echo "scripts parse cleanly."
+            '

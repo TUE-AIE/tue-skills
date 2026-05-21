@@ -1,0 +1,59 @@
+name: Bug report
+description: Functional bug in a hosted skill, the docs site, or the vetting pipeline
+title: "[bug] <short summary>"
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For **security** issues, do not use this template. Email `security@tue.nl` instead. See [SECURITY.md](https://github.com/TUE-AIE/tue-skills/blob/main/SECURITY.md).
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where is the bug?
+      options:
+        - Hosted skill (skills/...)
+        - Docs site
+        - Vetting pipeline (CI / scripts)
+        - Plugin marketplace manifest
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: affected
+    attributes:
+      label: Affected skill or file
+      placeholder: skills/tue-mkdocs-template/SKILL.md
+    validations:
+      required: false
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+
+  - type: input
+    id: harness
+    attributes:
+      label: Which harness?
+      placeholder: Claude Code 1.x / Claude API / Cursor / Gemini CLI / ...
+    validations:
+      required: false
