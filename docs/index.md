@@ -1,5 +1,8 @@
 # TU/e Skills
 
+!!! warning "Work in progress — exploratory project"
+    **Last updated 2026-05-21.** This repository is a TU/e exploration of how a curated agent-skills registry could work in practice. The vetting pipeline, skill catalogue, and governance model are evolving; expect breaking changes. Skills hosted here are usable but should be considered preview-quality until v1.0. Feedback and use-case suggestions are welcome via the [issue tracker](https://github.com/TUE-AIE/tue-skills/issues).
+
 A curated, TU/e-vetted registry of [agent skills](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) for Claude Code, the Claude API, Cursor, Gemini CLI, and other compatible harnesses.
 
 This site is maintained by Eindhoven University of Technology. Every hosted skill is reviewed by two TU/e maintainers and passes a static-analysis + sandboxed-execution pipeline before it appears here.
