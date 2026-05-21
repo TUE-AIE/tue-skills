@@ -62,11 +62,19 @@ jobs:
           python-version: "3.x"
 
       - name: Install scanners
+        env:
+          GITLEAKS_VERSION: "8.30.1"
         run: |
+          set -euo pipefail
           python -m pip install --upgrade pip
           pip install bandit semgrep
-          curl -sSfL https://raw.githubusercontent.com/gitleaks/gitleaks/master/install.sh | sh -s -- -b /usr/local/bin
-          sudo apt-get update -y && sudo apt-get install -y shellcheck
+          # Pinned gitleaks release; the curl|sh install path is unreliable.
+          curl -sSfL -o /tmp/gitleaks.tar.gz \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          sudo tar -xzf /tmp/gitleaks.tar.gz -C /usr/local/bin gitleaks
+          gitleaks version
+          # shellcheck is pre-installed on ubuntu-latest, but ensure it's present.
+          which shellcheck >/dev/null || sudo apt-get update -y && sudo apt-get install -y shellcheck
 
       - name: Frontmatter and size checks
         shell: bash
@@ -76,7 +84,15 @@ jobs:
           if [[ ! -f "$f" ]]; then echo "missing $f"; exit 1; fi
           lines=$(wc -l <"$f" | tr -d ' ')
           if (( lines > 500 )); then echo "SKILL.md is $lines lines (limit 500)"; exit 1; fi
-          desc=$(awk '/^description:/{flag=1; sub(/^description: */,""); print; next} /^[a-z_-]+:/{flag=0} flag' "$f" | tr -d '\n')
+          # Scope the description field to the YAML frontmatter block only
+          # (between the opening and closing --- markers).
+          desc=$(awk '
+              /^---$/ { fm = !fm; if (!fm) exit; next }
+              fm && /^description:/ { flag=1; sub(/^description: */, ""); print; next }
+              fm && /^[a-z_-]+:/ { flag=0 }
+              fm && flag { print }
+          ' "$f" | tr -d '\n')
+          if (( ${#desc} == 0 )); then echo "description field missing or empty"; exit 1; fi
           if (( ${#desc} > 1024 )); then echo "description is ${#desc} chars (limit 1024)"; exit 1; fi
           if grep -qE '</?(claude|anthropic|system|user|assistant)>' "$f"; then
             echo "SKILL.md contains XML-like tags that could be re-interpreted as instructions"
@@ -135,6 +151,7 @@ jobs:
         run: |
           echo "Skill has scripts/ — running smoke test in a network-isolated container."
           docker run --rm --network=none \
+            -e PYTHONDONTWRITEBYTECODE=1 \
             -v "$PWD/${{ matrix.skill }}:/skill:ro" \
             -w /skill \
             python:3.12-slim \
@@ -142,8 +159,11 @@ jobs:
               set -euo pipefail
               echo "Inventory of scripts/:"
               find scripts -type f -printf "%p\n"
-              # Static smoke test: compile every Python file and parse every shell file.
-              for f in $(find scripts -name "*.py"); do python -m py_compile "$f"; done
-              for f in $(find scripts -name "*.sh"); do bash -n "$f"; done
+              # Syntax-only check (no file writes; volume is mounted ro).
+              # ast.parse for Python; bash -n for shell.
+              while IFS= read -r f; do
+                python -c "import ast,sys; ast.parse(open(sys.argv[1]).read(), sys.argv[1])" "$f"
+              done < <(find scripts -name "*.py")
+              while IFS= read -r f; do bash -n "$f"; done < <(find scripts -name "*.sh")
               echo "scripts parse cleanly."
             '

@@ -11,7 +11,8 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import shutil
-import subprocess
+# subprocess used with list args only; no shell=True anywhere in this module.
+import subprocess  # nosec B404
 import sys
 import zipfile
 from pathlib import Path
@@ -92,7 +93,8 @@ def load_mkdocs_config(root: Path) -> dict:
     _Loose.add_multi_constructor("!", ignore_unknown)
 
     with (root / "mkdocs.yml").open("r", encoding="utf-8") as fh:
-        return yaml.load(fh, Loader=_Loose) or {}
+        # _Loose subclasses yaml.SafeLoader; safe-by-construction.
+        return yaml.load(fh, Loader=_Loose) or {}  # nosec B506
 
 
 def read_chapter_h1(path: Path) -> str:
@@ -261,7 +263,8 @@ def main() -> int:
         "-o", str(output),
     ]
     print("Running:", " ".join(cmd))
-    result = subprocess.run(cmd, capture_output=True, text=True)
+    # cmd is a list assembled in-process; no shell, no user input.
+    result = subprocess.run(cmd, capture_output=True, text=True)  # nosec B603
     if result.returncode != 0:
         print(result.stdout, file=sys.stdout)
         print(result.stderr, file=sys.stderr)
