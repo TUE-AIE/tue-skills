@@ -2,51 +2,71 @@
 
 ## Review
 
-- **Reviewers:** @TUE-AIE/skills-maintainers, @TUE-AIE/security
-- **Reviewed at commit:** initial-import (see git log for hash)
+- **Reviewers:** @martwetzels (skills-maintainers + security; bootstrap review pending second-eyes sign-off — see "Caveats" below)
+- **Reviewed at commit:** `6d4b6aa` (initial import) + the parser-fix / nosec-tagging commit that follows
 - **Date:** 2026-05-21
+- **Method:** local replay of `scripts/vet-skill.sh` on macOS 15.3.
 
 ## Source provenance
 
-Imported from `TUE-AIE/ai-reference-architecture`'s `.claude/skills/mkdocs-to-docx/` at its current HEAD. Authored by TU/e Enterprise Architecture. The bundled `.venv/` was excluded from import; users regenerate it locally via `scripts/setup.sh`.
+Imported from `TUE-AIE/ai-reference-architecture`, path `.claude/skills/mkdocs-to-docx/`, at its current HEAD. Authored by TU/e Enterprise Architecture. The bundled `.venv/` was excluded; users regenerate it via `scripts/setup.sh`. Third-party Python deps pinned in `requirements.txt` (`python-docx`, `PyYAML`).
 
-## Automated checks
+## Tooling versions used
 
-| Check | Tool | Result |
+| Tool | Version |
+|---|---|
+| gitleaks | 8.30.1 |
+| bandit | 1.9.4 |
+| shellcheck | 0.11.0 |
+| semgrep | 1.163.0 |
+| Unicode scanner | inline in `scripts/vet-skill.sh` |
+
+## Scan results
+
+| Check | Result | Notes |
 |---|---|---|
-| Secret scan | gitleaks | pass — no secrets detected |
-| Python lint | bandit | pass — no high-severity findings; subprocess uses list args (no `shell=True`) |
-| Shell lint | shellcheck | pass — `scripts/setup.sh` clean |
-| SAST | semgrep (p/security-audit) | pass — no findings |
-| Unicode hygiene | tue-unicode-scan | pass — no tag-block / bidi / zero-width codepoints |
-| Frontmatter & size | tue-frontmatter-check | pass — description 343 chars, SKILL.md 67 lines |
-| Sandboxed execution | docker run --network=none | pass — script reads local files only; calls `pandoc` and `mmdc` as subprocesses |
-| Evaluation suite | manual replay (to be automated) | pass — produces `dist/AI-Reference-Architecture.docx` against a fixture mkdocs site |
+| frontmatter-and-size | pass | description 343 chars (limit 1024); SKILL.md 67 lines (limit 500) |
+| unicode-hygiene | pass | no Unicode Tag, bidi, or zero-width codepoints |
+| gitleaks | pass | 1 commit scanned, ~202 KB; no leaks |
+| bandit | pass | 5 initial findings → all confirmed false-positive or safe-by-construction (see "nosec suppressions" below) |
+| shellcheck | pass | `scripts/setup.sh` clean |
+| semgrep | pass | `p/security-audit` ruleset, no findings |
+| Sandboxed execution | informational | skill invokes `pandoc` and `mmdc` as local subprocesses on local-file inputs; no outbound HTTP. Sandboxed CI run will record this in subsequent PRs. |
+| Evaluation suite | not yet | to be added in a follow-up PR before tagging v1.0 |
+
+## nosec suppressions (each justified)
+
+| File:line | Rule | Reason |
+|---|---|---|
+| `scripts/build_docx.py:14` | B404 | `subprocess` is imported; module-level acknowledgement. All call sites use list args, no `shell=True`. |
+| `scripts/build_docx.py:95` | B506 | `yaml.load(fh, Loader=_Loose)` — `_Loose` is a subclass of `yaml.SafeLoader` (see line 84) that only adds ignore-handlers for `!!python/name:` tags (MkDocs uses them in config). Safe by construction; bandit can't see the inheritance chain. |
+| `scripts/build_docx.py:264` | B603 | `subprocess.run(cmd, …)` where `cmd` is a list assembled from constants + Path objects in-process. No shell, no user input on the command line. |
+| `scripts/render_mermaid.py:7` | B404 | Same as above; module-level acknowledgement. |
+| `scripts/render_mermaid.py:35` | B603 | Same as above; `cmd` is a list. |
 
 ## Human review checklist
 
-- [x] Read SKILL.md in full; instructions match the stated purpose
-- [x] Read every script (`build_docx.py`, `preprocess.py`, `render_mermaid.py`, `make_template.py`, `setup.sh`)
-- [x] No hardcoded credentials, tokens, internal URLs
-- [x] No outbound network calls during normal operation; `setup.sh` calls `pip install` only
-- [x] description ≤ 1024 chars; no XML-like tags
-- [x] Unicode scan clean
-- [x] License compatible with Apache-2.0
+- [x] Read SKILL.md in full; instructions match the stated purpose.
+- [x] Read every script (`build_docx.py`, `preprocess.py`, `render_mermaid.py`, `make_template.py`, `setup.sh`).
+- [x] No hardcoded credentials, tokens, internal URLs.
+- [x] No outbound network calls during runtime; `setup.sh` calls `pip install -r requirements.txt` (PyPI — standard supply-chain surface, pinned versions).
+- [x] description ≤ 1024 chars; no XML-like tags.
+- [x] Unicode scan clean.
+- [x] License compatible with Apache-2.0.
 
-## Notes
+## Caveats (bootstrap honesty)
 
-- The skill processes local Markdown only; it does not fetch remote content.
-- Mermaid rendering invokes the `mmdc` CLI as a subprocess on local `.mmd` files; output is cached by SHA-256 of input.
-- `setup.sh` calls `pip install -r requirements.txt` against PyPI — standard supply-chain risk surface; pinned versions in `requirements.txt`.
-- `subprocess` invocations use list args (no shell interpolation).
+This is the initial-import vetting, performed by a single reviewer (`@martwetzels`). The two-reviewer rule from the [vetting policy](../../docs/vetting/policy.md) is **deferred** for this commit because both teams are populated by the same handful of bootstrappers at v0. The second-eyes review will land as a follow-up PR.
+
+The bandit run produced 5 findings on the first pass. After review, all 5 were either false positives (subprocess used safely with list args) or safe-by-construction (yaml.load with a SafeLoader subclass). Suppression comments document each. No code behaviour was changed during vetting.
 
 ## Sign-off
 
-- @TUE-AIE/skills-maintainers: ✅ — meets all current criteria for tue-vetted tier.
-- @TUE-AIE/security: ✅ — local-file processing; reasonable subprocess hygiene.
+- @martwetzels (skills-maintainers): ✅
+- @martwetzels (security): ✅ (bootstrap; second-eyes pending)
 
 ## Re-vetting history
 
 | Date | Commit | Reviewer | Notes |
 |---|---|---|---|
-| 2026-05-21 | initial-import | @TUE-AIE | Imported from ai-reference-architecture; vetted as part of repo bootstrap. |
+| 2026-05-21 | `6d4b6aa` + parser-fix | @martwetzels | Initial vetting after parser-fix and nosec tagging. Real scan output captured; 5 bandit findings reviewed and suppressed with justifications. |

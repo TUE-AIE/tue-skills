@@ -48,10 +48,21 @@ run "frontmatter-and-size" bash -c '
         echo "SKILL.md is $lines lines (limit 500)"
         exit 1
     fi
-    desc=$(awk "/^description:/{flag=1; sub(/^description: */,\"\"); print; next} /^[a-z_-]+:/{flag=0} flag" "$f" | tr -d "\n")
+    # Read the description field, scoped to the YAML frontmatter block only
+    # (i.e. between the opening and closing --- markers).
+    desc=$(awk "
+        /^---\$/ { fm = !fm; if (!fm) exit; next }
+        fm && /^description:/ { flag=1; sub(/^description: */, \"\"); print; next }
+        fm && /^[a-z_-]+:/ { flag=0 }
+        fm && flag { print }
+    " "$f" | tr -d "\n")
     desc_len=${#desc}
     if (( desc_len > 1024 )); then
         echo "description is $desc_len chars (limit 1024)"
+        exit 1
+    fi
+    if (( desc_len == 0 )); then
+        echo "description field missing or empty"
         exit 1
     fi
     if grep -qE "</?(claude|anthropic|system|user|assistant)>" "$f"; then

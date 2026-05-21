@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import hashlib
 import shutil
-import subprocess
+# subprocess used with list args only; no shell=True anywhere in this module.
+import subprocess  # nosec B404
 import sys
 import tempfile
 from pathlib import Path
@@ -32,7 +33,8 @@ def render_block(diagram: str, *, cache_dir: Path, config_path: Path,
         "-w", "1400",
     ]
     try:
-        result = subprocess.run(cmd, capture_output=True, text=True, check=False)
+        # cmd is a list assembled in-process; no shell, no user input.
+        result = subprocess.run(cmd, capture_output=True, text=True, check=False)  # nosec B603
     except FileNotFoundError:
         print(
             "ERROR: mmdc not found. Install with:\n"
